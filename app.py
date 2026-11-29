@@ -2804,7 +2804,8 @@ let raizenCurrentTheme = "dark";
 function loadVisualPreferences() {
     const key=loggedInUsername.toLowerCase();
     raizenVoiceMode=localStorage.getItem("raizen_voice_mode_"+key)==="on";
-    raizenCurrentTheme="dark"; localStorage.setItem("raizen_theme_"+key,"dark");
+    raizenCurrentTheme=localStorage.getItem("raizen_theme_"+key)||"dark";
+    if(!["dark","light","ocean","violet"].includes(raizenCurrentTheme))raizenCurrentTheme="dark";
     applyRaizenTheme(); updateVoiceModeButton();
 }
 function updateVoiceModeButton() {
@@ -2874,7 +2875,7 @@ function deleteCodeSnippet() {
 }
 function updateCodeMetrics() {
     const code = document.getElementById("codeInput")?.value || "";
-    const lines = code ? code.split(/\\r?\\n/).length : 0;
+    const lines = code ? code.split(/\r?\n/).length : 0;
     const lineLabel = document.getElementById("codeLineCount");
     const charLabel = document.getElementById("codeCharCount");
     if (lineLabel) lineLabel.textContent = lines + (lines === 1 ? " line" : " lines");
@@ -4870,7 +4871,6 @@ async def vision(file: UploadFile = File(...), question: str = Form(""), token: 
     try:
         raw_bytes = await file.read(MAX_IMAGE_BYTES + 1)
         if len(raw_bytes) > MAX_IMAGE_BYTES:
-            await asyncio.to_thread(release_daily_usage_reservation, image_reservation)
             return {"error": "Image is too large. Maximum size is 12 MB."}
         if not raw_bytes:
             return {"error": "The image file is empty. Please choose another image."}
@@ -5489,6 +5489,7 @@ async def edit_image(
     try:
         raw_bytes = await file.read(MAX_IMAGE_BYTES + 1)
         if len(raw_bytes) > MAX_IMAGE_BYTES:
+            await asyncio.to_thread(release_daily_usage_reservation, image_reservation)
             return {"error": "Image is too large. Maximum size is 12 MB."}
 
         edit_prompt = (
