@@ -628,15 +628,15 @@ PERSONALITIES = {
 def route_personality(message):
     """Choose a response persona from the task; this does not switch AI providers."""
     text = (message or "").lower()
-    if re.search(r"\\b(debug|compile|compiler|code|program|python|javascript|java|c language|sql|error in my|fix this code)\\b", text):
+    if re.search(r"\b(debug|compile|compiler|code|program|python|javascript|java|c language|sql|error in my|fix this code)\b", text):
         return "Coding Assistant"
-    if re.search(r"\\b(quiz|revise|revision|study plan|teach me|explain simply|learn|flashcards|exam preparation)\\b", text):
+    if re.search(r"\b(quiz|revise|revision|study plan|teach me|explain simply|learn|flashcards|exam preparation)\b", text):
         return "Learning Coach"
-    if re.search(r"\\b(research|compare sources|literature review|evidence|analyse data|analyze data|case study|fact check)\\b", text):
+    if re.search(r"\b(research|compare sources|literature review|evidence|analyse data|analyze data|case study|fact check)\b", text):
         return "Researcher"
-    if re.search(r"\\b(story|poem|creative|script|caption|blog|write a|rewrite|speech)\\b", text):
+    if re.search(r"\b(story|poem|creative|script|caption|blog|write a|rewrite|speech)\b", text):
         return "Creative Writer"
-    if re.search(r"\\b(interview|mock interview|hr round|technical round|tell me about yourself)\\b", text):
+    if re.search(r"\b(interview|mock interview|hr round|technical round|tell me about yourself)\b", text):
         return "Interview Coach"
     return "Friendly"
 
@@ -3381,7 +3381,9 @@ function looksLikeImageRequest(text) {
 async function generateImageFromPrompt(prompt) {
     const button = document.getElementById("sendButton");
 
-    if (!prompt || button.disabled) return;
+    // The caller may already have disabled the Send button before dispatching
+    // an image request. Do not treat that UI state as an active image request.
+    if (!prompt) return;
 
     button.disabled = true;
 
@@ -4868,6 +4870,7 @@ async def vision(file: UploadFile = File(...), question: str = Form(""), token: 
     try:
         raw_bytes = await file.read(MAX_IMAGE_BYTES + 1)
         if len(raw_bytes) > MAX_IMAGE_BYTES:
+            await asyncio.to_thread(release_daily_usage_reservation, image_reservation)
             return {"error": "Image is too large. Maximum size is 12 MB."}
         if not raw_bytes:
             return {"error": "The image file is empty. Please choose another image."}
