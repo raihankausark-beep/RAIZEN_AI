@@ -5579,10 +5579,10 @@ async def health():
         "auth_required": False,
         "model": MODEL,
         "vision_model": VISION_MODEL,
-        "vision": True,
+        "vision": bool(GEMINI_API_KEY or HF_TOKEN),
         "live_search": True,
-        "image_generation": True,
-        "image_editing": True,
+        "image_generation": bool(HF_TOKEN),
+        "image_editing": bool(HF_TOKEN),
         "image_model": IMAGE_MODEL,
         "image_edit_model": IMAGE_EDIT_MODEL
     }
