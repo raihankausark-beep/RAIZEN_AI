@@ -5570,7 +5570,7 @@ async def health():
             print("HEALTH DATABASE ERROR:", error)
 
     return {
-        "status": "ok" if (bool(GEMINI_API_KEY) or bool(HF_TOKEN)) else "degraded",
+        "status": "ok" if bool(GEMINI_API_KEY) else "degraded",
         "gemini_configured": bool(GEMINI_API_KEY),
         "token_loaded": bool(GEMINI_API_KEY) or bool(HF_TOKEN),
         "hf_token_loaded": bool(HF_TOKEN),
